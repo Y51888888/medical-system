@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>电子病历系统 - 添加病历</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 30px;
+        }
+        .header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        .header h1 {
+            color: #2c3e50;
+        }
+        .btn {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 1000px;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group label span {
+            color: #e74c3c;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>添加电子病历</h1>
+        <a href="{{ url_for('index') }}" class="btn">返回列表</a>
+    </div>
+
+    <!-- 错误提示 -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'danger' %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- 病历表单 -->
+    <div class="form-container">
+        <form method="POST">
+            <!-- 基础信息 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="patient_name">患者姓名 <span>*</span></label>
+                    <input type="text" id="patient_name" name="patient_name" required placeholder="请输入患者姓名">
+                </div>
+                <div class="form-group">
+                    <label for="gender">性别 <span>*</span></label>
+                    <select id="gender" name="gender" required>
+                        <option value="">请选择</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="age">年龄 <span>*</span></label>
+                    <input type="number" id="age" name="age" min="0" max="150" required placeholder="请输入患者年龄">
+                </div>
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input type="tel" id="phone" name="phone" placeholder="请输入联系电话">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="visit_time">就诊时间 <span>*</span></label>
+                <input type="datetime-local" id="visit_time" name="visit_time" required>
+            </div>
+
+            <!-- 病历核心信息 -->
+            <div class="form-group">
+                <label for="chief_complaint">主诉 <span>*</span></label>
+                <textarea id="chief_complaint" name="chief_complaint" required placeholder="简要说明患者就诊的主要症状及持续时间，如：发热3天，咳嗽1天"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="present_history">现病史 <span>*</span></label>
+                <textarea id="present_history" name="present_history" required placeholder="详细描述本次发病的时间、诱因、症状演变、诊疗经过等"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="past_history">既往史</label>
+                    <textarea id="past_history" name="past_history" placeholder="记录患者既往的健康状况和疾病史，如：高血压病史5年，糖尿病史3年"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="allergy_history">过敏史</label>
+                    <textarea id="allergy_history" name="allergy_history" placeholder="记录患者药物、食物等过敏情况，无过敏请填“无”"></textarea>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="personal_history">个人史</label>
+                    <textarea id="personal_history" name="personal_history" placeholder="记录患者的生活习惯、职业、烟酒史、婚育史等"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="family_history">家族史</label>
+                    <textarea id="family_history" name="family_history" placeholder="记录家族成员的健康状况，有无遗传性疾病、传染病等"></textarea>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="physical_examination">体格检查 <span>*</span></label>
+                <textarea id="physical_examination" name="physical_examination" required placeholder="记录体温、脉搏、呼吸、血压、神志、心肺腹等检查结果"></textarea>
+            </div>
+
+            <!-- 中医相关 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tcmm_diagnosis">中医诊断 <span>*</span></label>
+                    <input type="text" id="tcmm_diagnosis" name="tcmm_diagnosis" required placeholder="如：感冒（风寒束表证）">
+                </div>
+                <div class="form-group">
+                    <label for="syndrome_type">证型 <span>*</span></label>
+                    <input type="text" id="syndrome_type" name="syndrome_type" required placeholder="如：风寒束表证、风热犯肺证">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="treatment_method">治法方药 <span>*</span></label>
+                <textarea id="treatment_method" name="treatment_method" required placeholder="记录中医治疗方法及方药，如：辛温解表，方用荆防败毒散加减：荆芥10g，防风10g，羌活10g..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="doctor">接诊医生 <span>*</span></label>
+                <input type="text" id="doctor" name="doctor" required placeholder="请输入接诊医生姓名">
+            </div>
+
+            <!-- 提交按钮 -->
+            <div style="margin-top: 30px;">
+                <button type="submit" class="btn btn-success">保存电子病历</button>
+                <a href="{{ url_for('index') }}" class="btn">取消</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
